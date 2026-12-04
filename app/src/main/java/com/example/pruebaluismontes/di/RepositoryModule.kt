@@ -1,7 +1,9 @@
 package com.example.pruebaluismontes.di
 
 import com.example.pruebaluismontes.data.repository.CharacterRepositoryImpl
+import com.example.pruebaluismontes.data.repository.FavoritesRepositoryImpl
 import com.example.pruebaluismontes.domain.repository.CharacterRepository
+import com.example.pruebaluismontes.domain.repository.FavoritesRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -17,4 +19,10 @@ abstract class RepositoryModule {
     abstract fun bindCharacterRepository(
         impl: CharacterRepositoryImpl
     ): CharacterRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindFavoritesRepository(
+        impl: FavoritesRepositoryImpl
+    ): FavoritesRepository
 }
