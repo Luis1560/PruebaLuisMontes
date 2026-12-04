@@ -11,7 +11,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.io.IOException
 import javax.inject.Inject
+import kotlin.coroutines.cancellation.CancellationException
 
 @HiltViewModel
 class CharactersViewModel @Inject constructor(
@@ -27,7 +29,7 @@ class CharactersViewModel @Inject constructor(
 
 
     init {
-        viewModelScope.launch { loadCharacters() }
+        searchJob = viewModelScope.launch { loadCharacters() }
     }
 
     private suspend fun loadCharacters() {
@@ -36,8 +38,18 @@ class CharactersViewModel @Inject constructor(
             currentPage = 1
             val page = repository.getCharacters(page = 1, name = _query.value.ifBlank { null })
             _uiState.value = CharactersUiState.Success(page.characters, page.hasNextPage)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: IOException) {
+            Log.e("CharactersVM", "Sin conexión", e)
+            _uiState.value = CharactersUiState.Error(
+                "Sin conexión a internet.\nRevisa tu red e inténtalo de nuevo."
+            )
         } catch (e: Exception) {
-            _uiState.value = CharactersUiState.Error(e.message ?: "Error desconocido")
+            Log.e("CharactersVM", "Error cargando personajes", e)
+            _uiState.value = CharactersUiState.Error(
+                "Ocurrió un error al cargar los personajes.\nInténtalo de nuevo."
+            )
         }
     }
 
@@ -58,6 +70,8 @@ class CharactersViewModel @Inject constructor(
                     characters = current.characters + page.characters,
                     hasNextPage = page.hasNextPage
                 )
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _uiState.value = current.copy(isLoadingMore = false, loadMoreError = true)
                 Log.e("CharactersVM", "Error cargando página: ${e.message}")
@@ -72,5 +86,10 @@ class CharactersViewModel @Inject constructor(
             delay(500)
             loadCharacters()
         }
+    }
+
+    fun retry() {
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch { loadCharacters() }
     }
 }
