@@ -14,9 +14,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -40,6 +47,7 @@ fun DetailScreen(
     viewModel: DetailViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val isFavorite by viewModel.isFavorite.collectAsStateWithLifecycle()
 
     when (val state = uiState) {
         is DetailUiState.Loading -> {
@@ -52,6 +60,8 @@ fun DetailScreen(
             DetailContent(
                 character = state.character,
                 episodes = state.episodes,
+                isFavorite = isFavorite,
+                onToggleFavorite = { viewModel.toggleFavorite() },
                 modifier = modifier
             )
         }
@@ -78,6 +88,8 @@ fun DetailScreen(
 private fun DetailContent(
     character: CharacterModel,
     episodes: List<EpisodeModel>,
+    isFavorite: Boolean,
+    onToggleFavorite: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     LazyColumn(
@@ -96,10 +108,21 @@ private fun DetailContent(
             )
         }
         item {
-            Text(
-                text = character.name,
-                style = MaterialTheme.typography.headlineMedium
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = character.name,
+                    style = MaterialTheme.typography.headlineMedium,
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(onClick = onToggleFavorite) {
+                    Icon(
+                        imageVector = if (isFavorite) Icons.Filled.Favorite else
+                            Icons.Filled.FavoriteBorder,
+                        contentDescription = if (isFavorite) "Quitar de Favoritos" else "Agregar a Favoritos",
+                        tint = if (isFavorite) Color.Red else LocalContentColor.current
+                    )
+                }
+            }
         }
         item { InfoRow(label = "Estado", value = character.status) }
         item { InfoRow(label = "Especie", value = character.species) }
@@ -140,7 +163,6 @@ private fun EpisodeItem(episode: EpisodeModel) {
     }
 }
 
-
 @Preview(showBackground = true)
 @Composable
 private fun DetailContentPreview() {
@@ -164,6 +186,8 @@ private fun DetailContentPreview() {
                 code = "S01E02",
                 airDate = "December 9, 2013"
             )
-        )
+        ),
+        isFavorite = true,
+        onToggleFavorite = {}
     )
 }
