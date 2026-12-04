@@ -9,6 +9,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.pruebaluismontes.ui.characters.CharactersScreen
 import com.example.pruebaluismontes.ui.detail.DetailScreen
+import com.example.pruebaluismontes.ui.favorites.FavoritesScreen
 
 @Composable
 fun AppNavigation(modifier: Modifier = Modifier) {
@@ -21,7 +22,13 @@ fun AppNavigation(modifier: Modifier = Modifier) {
     ) {
         composable("characters") {
             CharactersScreen(
-                onCharacterClick = { id -> navController.navigate("detail/${id}") }
+                onCharacterClick = { id -> navController.navigate("detail/${id}") },
+                onFavoritesClick = {  navController.navigate("favorites")}
+            )
+        }
+        composable("favorites") {
+            FavoritesScreen(
+                onCharacterClick = { id -> navController.navigate("detail/$id") }
             )
         }
 
