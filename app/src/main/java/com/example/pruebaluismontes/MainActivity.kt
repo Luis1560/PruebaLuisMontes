@@ -1,6 +1,7 @@
 package com.example.pruebaluismontes
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -11,11 +12,34 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.lifecycleScope
+import com.example.pruebaluismontes.data.remote.RickAndMortyApi
 import com.example.pruebaluismontes.ui.theme.PruebaLuisMontesTheme
+import kotlinx.coroutines.launch
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val retrofit = Retrofit.Builder()
+            .baseUrl("https://rickandmortyapi.com/api/")      // parte común de todas las URLs
+            .addConverterFactory(GsonConverterFactory.create()) // JSON → DTOs con Gson
+            .build()
+
+        val api =
+            retrofit.create(RickAndMortyApi::class.java)  // Retrofit genera la implementación
+
+        lifecycleScope.launch {
+            try {
+                val response = api.getCharacters(page = 1)
+                Log.d("API_TEST", "Personajes Recibidos: ${response.results.size}")
+                Log.d("API_TEST", "Primer Personaje: ${response.results[0].name}")
+                Log.d("API_TEST", "Siguiente Página: ${response.info.next}")
+            } catch (e: Exception) {
+                Log.e("API_TEST", "Error: ${e.message}")
+            }
+        }
         enableEdgeToEdge()
         setContent {
             PruebaLuisMontesTheme {
