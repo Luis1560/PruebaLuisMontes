@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import com.example.pruebaluismontes.data.local.AppDatabase
 import com.example.pruebaluismontes.data.local.dao.FavoriteCharacterDao
+import com.example.pruebaluismontes.data.local.dao.UserDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -23,11 +24,17 @@ object DatabaseModule {
             context,
             AppDatabase::class.java,
             "rick_and_morty.db"
-        ).build()
+        )
+            .fallbackToDestructiveMigration(dropAllTables = true)
+            .build()
     }
 
     @Provides
     fun provideFavoriteCharacterDao(database: AppDatabase ): FavoriteCharacterDao {
         return database.favoriteCharacterDao()
+    }
+    @Provides
+    fun provideUserDao(database: AppDatabase ): UserDao {
+        return database.userDao()
     }
 }
