@@ -53,44 +53,55 @@ fun CharactersScreen(
             }
 
             is CharactersUiState.Success -> {
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items(state.characters, key = { it.id }) { character ->
-                        CharacterItem(character = character)
+                if (state.characters.isEmpty()) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("No se encontraron personajes")
                     }
-                    if (state.hasNextPage) {
-                        item {
-                            if (state.loadMoreError) {
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(16.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Button(onClick = { viewModel.loadNextPage() }) {
-                                        Text("Reintentar")
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(state.characters, key = { it.id }) { character ->
+                            CharacterItem(character = character)
+                        }
+                        if (state.hasNextPage) {
+                            item {
+                                if (state.loadMoreError) {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(16.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Button(onClick = { viewModel.loadNextPage() }) {
+                                            Text("Reintentar")
+                                        }
+                                    }
+                                } else {
+                                    LaunchedEffect(state.characters.size) {
+                                        viewModel.loadNextPage()
+                                    }
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(16.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        CircularProgressIndicator()
                                     }
                                 }
-                            } else {
-                                LaunchedEffect(state.characters.size) {
-                                    viewModel.loadNextPage()
-                                }
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(16.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    CircularProgressIndicator()
-                                }
+
                             }
                         }
                     }
                 }
             }
+
 
             is CharactersUiState.Error -> {
                 Box(
