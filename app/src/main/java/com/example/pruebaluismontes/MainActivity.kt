@@ -27,7 +27,7 @@ class MainActivity : ComponentActivity(){
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val retrofit = Retrofit.Builder()
-            .baseUrl("https://rickandmortyapi.com/api/")      // parte común de todas las URLs
+            .baseUrl("https://rickandmortyapi.com/api/")      // parte de las URLs
             .addConverterFactory(GsonConverterFactory.create()) // JSON → DTOs con Gson
             .build()
 
