@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.lifecycleScope
+import com.example.pruebaluismontes.data.mapper.toDomain
 import com.example.pruebaluismontes.data.remote.RickAndMortyApi
 import com.example.pruebaluismontes.ui.theme.PruebaLuisMontesTheme
 import kotlinx.coroutines.launch
@@ -36,6 +37,8 @@ class MainActivity : ComponentActivity() {
                 Log.d("API_TEST", "Personajes Recibidos: ${response.results.size}")
                 Log.d("API_TEST", "Primer Personaje: ${response.results[0].name}")
                 Log.d("API_TEST", "Siguiente Página: ${response.info.next}")
+                val rick = response.results[0].toDomain()
+                Log.d("API_TEST", "Modelo de dominio: $rick")
             } catch (e: Exception) {
                 Log.e("API_TEST", "Error: ${e.message}")
             }
