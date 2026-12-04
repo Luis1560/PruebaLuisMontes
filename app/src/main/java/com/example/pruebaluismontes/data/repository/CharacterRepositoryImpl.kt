@@ -1,0 +1,29 @@
+package com.example.pruebaluismontes.data.repository
+
+import com.example.pruebaluismontes.data.mapper.toDomain
+import com.example.pruebaluismontes.data.remote.RickAndMortyApi
+import com.example.pruebaluismontes.domain.model.CharacterModel
+import com.example.pruebaluismontes.domain.model.CharacterPage
+import com.example.pruebaluismontes.domain.repository.CharacterRepository
+import javax.inject.Inject
+
+class CharacterRepositoryImpl @Inject constructor(
+    private val api: RickAndMortyApi
+) : CharacterRepository {
+    override suspend fun getCharacter(id: Int): CharacterModel {
+        return api.getCharacter(id).toDomain()
+    }
+
+    override suspend fun getCharacters(
+        page: Int,
+        name: String?,
+        status: String?,
+        species: String?
+    ): CharacterPage {
+        val response = api.getCharacters(page, name, status, species)
+        return CharacterPage(
+            characters = response.results.map { dto -> dto.toDomain() },
+            hasNextPage = response.info.next != null
+        )
+    }
+}
