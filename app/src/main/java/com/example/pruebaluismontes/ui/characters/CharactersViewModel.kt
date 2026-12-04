@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.pruebaluismontes.domain.repository.CharacterRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,25 +18,29 @@ class CharactersViewModel @Inject constructor(
     private val repository: CharacterRepository
 ) : ViewModel() {
     private val _uiState = MutableStateFlow<CharactersUiState>(CharactersUiState.Loading)
-    private var currentPage = 1
     val uiState: StateFlow<CharactersUiState> = _uiState.asStateFlow()
+    private val _query = MutableStateFlow("")
+    val query: StateFlow<String> = _query.asStateFlow()
+    private var currentPage = 1
+
+    private var searchJob: Job? = null
+
 
     init {
-        loadCharacters()
+        viewModelScope.launch { loadCharacters() }
     }
 
-    private fun loadCharacters() {
-        viewModelScope.launch {
-            _uiState.value = CharactersUiState.Loading
-            try {
-                val page = repository.getCharacters(page = 1)
-                _uiState.value = CharactersUiState.Success(page.characters, page.hasNextPage)
-
-            } catch (e: Exception) {
-                _uiState.value = CharactersUiState.Error(e.message ?: "Error desconocido")
-            }
+    private suspend fun loadCharacters() {
+        _uiState.value = CharactersUiState.Loading
+        try {
+            currentPage = 1
+            val page = repository.getCharacters(page = 1, name = _query.value.ifBlank { null })
+            _uiState.value = CharactersUiState.Success(page.characters, page.hasNextPage)
+        } catch (e: Exception) {
+            _uiState.value = CharactersUiState.Error(e.message ?: "Error desconocido")
         }
     }
+
     fun loadNextPage() {
         val current = _uiState.value as? CharactersUiState.Success ?: return
         if (!current.hasNextPage || current.isLoadingMore) return
@@ -44,7 +50,8 @@ class CharactersViewModel @Inject constructor(
 
             try {
                 val nextPage = currentPage + 1
-                val page = repository.getCharacters(page = nextPage)
+                val page =
+                    repository.getCharacters(page = nextPage, name = _query.value.ifBlank { null })
                 currentPage = nextPage
 
                 _uiState.value = CharactersUiState.Success(
@@ -55,6 +62,15 @@ class CharactersViewModel @Inject constructor(
                 _uiState.value = current.copy(isLoadingMore = false, loadMoreError = true)
                 Log.e("CharactersVM", "Error cargando página: ${e.message}")
             }
+        }
+    }
+
+    fun onQueryChange(newQuery: String) {
+        _query.value = newQuery
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
+            delay(500)
+            loadCharacters()
         }
     }
 }
