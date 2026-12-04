@@ -28,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @Composable
 fun CharactersScreen(
+    onCharacterClick: (Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CharactersViewModel = hiltViewModel()
 ) {
@@ -71,7 +72,9 @@ fun CharactersScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         items(state.characters, key = { it.id }) { character ->
-                            CharacterItem(character = character)
+                            CharacterItem(
+                                character = character,
+                                onClick = { onCharacterClick(character.id) })
                         }
                         if (state.hasNextPage) {
                             item {

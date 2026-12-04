@@ -23,9 +23,13 @@ import com.example.pruebaluismontes.domain.model.CharacterModel
 @Composable
 fun CharacterItem(
     character: CharacterModel,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Card(modifier = modifier.fillMaxWidth()) {
+    Card(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth()
+    ) {
         Row(
             modifier = Modifier.padding(12.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -72,6 +76,9 @@ private fun CharacterItemPreview() {
             location = "Citadel of Ricks",
             image = "https://rickandmortyapi.com/api/character/avatar/1.jpeg",
             episodeIds = listOf(1, 2, 3)
-        )
+
+            ),
+        onClick = {}
+
     )
 }
