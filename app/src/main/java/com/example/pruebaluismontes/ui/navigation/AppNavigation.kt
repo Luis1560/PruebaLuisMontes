@@ -7,6 +7,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.pruebaluismontes.ui.auth.LoginScreen
+import com.example.pruebaluismontes.ui.auth.RegisterScreen
 import com.example.pruebaluismontes.ui.characters.CharactersScreen
 import com.example.pruebaluismontes.ui.detail.DetailScreen
 import com.example.pruebaluismontes.ui.favorites.FavoritesScreen
@@ -17,9 +19,29 @@ fun AppNavigation(modifier: Modifier = Modifier) {
 
     NavHost(
         navController = navController,
-        startDestination = "characters",
+        startDestination = "login",
         modifier = modifier
     ) {
+        composable("login") {
+            LoginScreen(
+                onLoggedIn = {
+                    navController.navigate("characters") {
+                        popUpTo("login") {inclusive = true}
+                    }
+                },
+                onNavigateToRegister = { navController.navigate("register")}
+            )
+        }
+        composable("register") {
+            RegisterScreen(
+                onRegistered = {
+                    navController.navigate("characters") {
+                        popUpTo("login") { inclusive = true }
+                    }
+                },
+                onNavigateToLogin = { navController.popBackStack()}
+            )
+        }
         composable("characters") {
             CharactersScreen(
                 onCharacterClick = { id -> navController.navigate("detail/${id}") },
