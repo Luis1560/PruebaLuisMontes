@@ -23,6 +23,9 @@ class CharactersViewModel @Inject constructor(
     val uiState: StateFlow<CharactersUiState> = _uiState.asStateFlow()
     private val _query = MutableStateFlow("")
     val query: StateFlow<String> = _query.asStateFlow()
+
+    private val _isRefreshing = MutableStateFlow(false)
+    val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
     private var currentPage = 1
 
     private var searchJob: Job? = null
@@ -32,8 +35,8 @@ class CharactersViewModel @Inject constructor(
         searchJob = viewModelScope.launch { loadCharacters() }
     }
 
-    private suspend fun loadCharacters() {
-        _uiState.value = CharactersUiState.Loading
+    private suspend fun loadCharacters(showLoading: Boolean =true) {
+        if (showLoading) _uiState.value = CharactersUiState.Loading
         try {
             currentPage = 1
             val page = repository.getCharacters(page = 1, name = _query.value.ifBlank { null })
@@ -91,5 +94,17 @@ class CharactersViewModel @Inject constructor(
     fun retry() {
         searchJob?.cancel()
         searchJob = viewModelScope.launch { loadCharacters() }
+    }
+
+    fun refresh() {
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
+            _isRefreshing.value = true
+            try {
+                loadCharacters(showLoading = false)
+            } finally {
+                _isRefreshing.value = false
+            }
+        }
     }
 }
