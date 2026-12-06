@@ -24,6 +24,12 @@ class CharactersViewModel @Inject constructor(
     private val _query = MutableStateFlow("")
     val query: StateFlow<String> = _query.asStateFlow()
 
+    private val _status = MutableStateFlow<String?>(null)
+    val status: StateFlow<String?> = _status.asStateFlow()
+
+    private val _species = MutableStateFlow<String?>(null)
+    val species: StateFlow<String?> = _species.asStateFlow()
+
     private val _isRefreshing = MutableStateFlow(false)
     val isRefreshing: StateFlow<Boolean> = _isRefreshing.asStateFlow()
     private var currentPage = 1
@@ -35,11 +41,16 @@ class CharactersViewModel @Inject constructor(
         searchJob = viewModelScope.launch { loadCharacters() }
     }
 
-    private suspend fun loadCharacters(showLoading: Boolean =true) {
+    private suspend fun loadCharacters(showLoading: Boolean = true) {
         if (showLoading) _uiState.value = CharactersUiState.Loading
         try {
             currentPage = 1
-            val page = repository.getCharacters(page = 1, name = _query.value.ifBlank { null })
+            val page = repository.getCharacters(
+                page = 1,
+                name = _query.value.ifBlank { null },
+                status = _status.value,
+                species = _species.value
+            )
             _uiState.value = CharactersUiState.Success(page.characters, page.hasNextPage)
         } catch (e: CancellationException) {
             throw e
@@ -65,8 +76,12 @@ class CharactersViewModel @Inject constructor(
 
             try {
                 val nextPage = currentPage + 1
-                val page =
-                    repository.getCharacters(page = nextPage, name = _query.value.ifBlank { null })
+                val page = repository.getCharacters(
+                    page = nextPage,
+                    name = _query.value.ifBlank { null },
+                    status = _status.value,
+                    species = _species.value
+                )
                 currentPage = nextPage
 
                 _uiState.value = CharactersUiState.Success(
@@ -89,6 +104,16 @@ class CharactersViewModel @Inject constructor(
             delay(500)
             loadCharacters()
         }
+    }
+
+    fun onStatusSelected(value: String) {
+        _status.value = if (_status.value == value) null else value
+        retry()
+    }
+
+    fun onSpeciesSelected(value: String) {
+        _species.value = if (_species.value == value) null else value
+        retry()
     }
 
     fun retry() {

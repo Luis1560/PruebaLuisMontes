@@ -24,7 +24,7 @@ Aplicación nativa en Kotlin que consume la [Rick and Morty API](https://rickand
 - [x] Inyección de dependencias con Hilt
 - [x] Clean Architecture (data / domain / ui)
 - [x] Pull to refresh y estado vacío
-- [ ] Filtros por estado y especie
+- [x] Filtros por estado y especie
 - [ ] Marcar episodios como vistos
 - [ ] Acceso a favoritos con huella
 
